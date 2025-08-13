@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Street 964 — مُجمّع بحث السيارات</title>
+<link rel="icon" href="data:;base64,=">
+<style>
+  :root{
+    --brand:#111;
+    --accent:#06b6d4;
+    --bg:#f8f9fb;
+    --card:#ffffff;
+    --muted:#6b7280;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--brand);font-family:system-ui,-apple-system,Segoe UI,Roboto,"Noto Naskh Arabic",Tahoma,sans-serif}
+  a{color:inherit;text-decoration:none}
+  .container{max-width:1100px;margin:0 auto;padding:24px}
+  .nav{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:16px;padding:14px 18px;background:var(--card);border-radius:var(--radius);
+    position:sticky;top:12px;z-index:9;box-shadow:0 6px 24px rgba(0,0,0,.06)
+  }
+  .brand{display:flex;align-items:center;gap:12px;font-weight:800}
+  .logo{
+    width:40px;height:40px;border-radius:10px;background:var(--accent);
+    display:grid;place-items:center;color:#fff;font-weight:900;letter-spacing:.5px
+  }
+  .tag{font-size:12px;color:var(--muted)}
+  .panel{
+    margin-top:22px;background:var(--card);border-radius:var(--radius);
+    padding:18px 16px;box-shadow:0 10px 30px rgba(0,0,0,.05)
+  }
+  .panel h2{margin:0 0 12px 0;font-size:20px}
+  .grid{
+    display:grid;gap:12px;
+    grid-template-columns:repeat(12,1fr)
+  }
+  .col-12{grid-column:span 12}
+  .col-6{grid-column:span 6}
+  .col-4{grid-column:span 4}
+  @media(max-width:840px){.col-6,.col-4{grid-column:span 12}}
+  label{display:block;font-size:13px;margin-bottom:6px;color:var(--muted)}
+  select{
+    width:100%;padding:12px 14px;border:1px solid #e5e7eb;border-radius:12px;
+    background:#fff;appearance:none
+  }
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .btn{
+    padding:12px 16px;border-radius:12px;border:1px solid #e5e7eb;background:#fff;cursor:pointer;font-weight:600
+  }
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .sources{
+    display:flex;gap:8px;flex-wrap:wrap;margin-top:8px
+  }
+  .chip{
+    padding:8px 10px;border:1px solid #e5e7eb;border-radius:999px;background:#fff;font-size:13px
+  }
+  .results{
+    margin-top:18px;display:grid;gap:14px;
+    grid-template-columns:repeat(12,1fr)
+  }
+  .card{
+    grid-column:span 6;background:var(--card);border-radius:14px;border:1px solid #eef0f3;
+    padding:14px
+  }
+  @media(max-width:840px){.card{grid-column:span 12}}
+  .small{font-size:12px;color:var(--muted)}
+  .footer{
+    margin:28px 0 10px;color:var(--muted);font-size:12px;text-align:center
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <nav class="nav">
+      <div class="brand">
+        <div class="logo">964</div>
+        <div>
+          <div>Street 964</div>
+          <div class="tag">مُجمّع بحث السيارات</div>
+        </div>
+      </div>
+      <div class="tag">نسخة أولية للمعاينة</div>
+    </nav>
+
+    <section class="panel">
+      <h2>بحث السيارات</h2>
+      <div class="grid">
+        <div class="col-4">
+          <label>البراند</label>
+          <select id="brandSelect"></select>
+        </div>
+        <div class="col-4">
+          <label>الفئة / السلسلة</label>
+          <select id="seriesSelect" disabled></select>
+        </div>
+        <div class="col-4">
+          <label>الموديل</label>
+          <select id="modelSelect" disabled></select>
+        </div>
+        <div class="col-4">
+          <label>نوع الهيكل</label>
+          <select id="bodySelect">
+            <option value="">الكل</option>
+            <option>Sedan</option><option>SUV</option><option>Hatchback</option>
+            <option>Pickup</option><option>Coupe</option><option>Van</option>
+          </select>
+        </div>
+        <div class="col-4">
+          <label>السنة (من)</label>
+          <select id="yearFrom"></select>
+        </div>
+        <div class="col-4">
+          <label>السنة (إلى)</label>
+          <select id="yearTo"></select>
+        </div>
+        <div class="col-12">
+          <div class="sources">
+            <span class="chip"><input type="checkbox" id="src_iq" checked /> <label for="src_iq">IQ Cars</label></span>
+            <span class="chip"><input type="checkbox" id="src_open" checked /> <label for="src_open">السوق المفتوح</label></span>
+            <span class="chip"><input type="checkbox" id="src_ako" checked /> <label for="src_ako">اكو سيارة</label></span>
+            <span class="chip"><input type="checkbox" id="src_baghdad" checked /> <label for="src_baghdad">بغداد سيل</label></span>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="searchBtn">بحث موحّد</button>
+            <button class="btn" id="resetBtn">تفريغ الخيارات</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="results" id="results"></div>
+      <div class="small">* التنبيـه: هذه نسخة تجريبية تعرض بيانات افتراضية. الربط الحي مع المصادر يصير بخطوة باچر: APIs/روابط بحث عامة + كاش.</div>
+    </section>
+
+    <div class="footer">© Street 964 — نسخة أولية للمعاينة</div>
+  </div>
+
+<script>
+const catalog = {
+  "Toyota": {
+    series: {
+      "Land Cruiser": ["GXR", "VXR", "GR Sport"],
+      "Camry": ["LE", "SE", "XLE"],
+      "Corolla": ["L", "SE", "XSE"]
+    }
+  },
+  "Hyundai": {
+    series: {
+      "Tucson": ["Smart", "Comfort", "Limited", "N Line"],
+      "Accent": ["GL", "Smart", "Full"],
+      "Sonata": ["Smart", "Premium", "Hybrid"]
+    }
+  },
+  "Kia": {
+    series: {
+      "Sportage": ["LX", "EX", "GT-Line"],
+      "Sorento": ["LX", "EX", "SX"],
+      "Cerato": ["LX", "EX"]
+    }
+  },
+  "Mercedes-Benz": {
+    series: {
+      "C-Class": ["C200", "C300", "AMG C43"],
+      "E-Class": ["E200", "E300", "AMG E53"],
+      "G-Class": ["G500", "AMG G63"]
+    }
+  },
+  "BMW": {
+    series: {
+      "3 Series": ["318i", "320i", "330i", "M340i"],
+      "5 Series": ["520i", "530i", "M550i"],
+      "X5": ["xDrive40i", "M60i"]
+    }
+  }
+};
+
+const yearFrom = document.getElementById('yearFrom');
+const yearTo = document.getElementById('yearTo');
+(function fillYears(){
+  const end = new Date().getFullYear()+1;
+  const start = 1995;
+  yearFrom.innerHTML = '<option value="">الكل</option>';
+  yearTo.innerHTML = '<option value="">الكل</option>';
+  for(let y=end; y>=start; y--){
+    const o1=document.createElement('option'); o1.value=o1.textContent=y; yearFrom.appendChild(o1);
+    const o2=document.createElement('option'); o2.value=o2.textContent=y; yearTo.appendChild(o2);
+  }
+})();
+
+const brandSelect = document.getElementById('brandSelect');
+const seriesSelect = document.getElementById('seriesSelect');
+const modelSelect  = document.getElementById('modelSelect');
+
+function fillBrands(){
+  brandSelect.innerHTML = '<option value="">اختَر البراند</option>';
+  Object.keys(catalog).forEach(brand=>{
+    const opt = document.createElement('option');
+    opt.value = brand; opt.textContent = brand;
+    brandSelect.appendChild(opt);
+  });
+}
+fillBrands();
+
+brandSelect.addEventListener('change', ()=>{
+  const brand = brandSelect.value;
+  seriesSelect.innerHTML = '';
+  modelSelect.innerHTML = '';
+  modelSelect.disabled = true;
+
+  if(!brand){ seriesSelect.disabled = true; return; }
+
+  const seriesList = Object.keys(catalog[brand].series);
+  seriesSelect.innerHTML = '<option value="">اختَر الفئة/السلسلة</option>';
+  seriesList.forEach(s=>{
+    const opt = document.createElement('option');
+    opt.value = s; opt.textContent = s; seriesSelect.appendChild(opt);
+  });
+  seriesSelect.disabled = false;
+});
+
+seriesSelect.addEventListener('change', ()=>{
+  const brand = brandSelect.value;
+  const series = seriesSelect.value;
+  modelSelect.innerHTML = '';
+
+  if(!series){ modelSelect.disabled = true; return; }
+
+  const models = catalog[brand].series[series];
+  modelSelect.innerHTML = '<option value="">اختَر الموديل</option>';
+  models.forEach(m=>{
+    const opt = document.createElement('option');
+    opt.value = m; opt.textContent = m; modelSelect.appendChild(opt);
+  });
+  modelSelect.disabled = false;
+});
+
+const results = document.getElementById('results');
+const bodySelect = document.getElementById('bodySelect');
+
+function buildQuery(){
+  const q = {
+    brand: brandSelect.value || '',
+    series: seriesSelect.value || '',
+    model: modelSelect.value || '',
+    body: bodySelect.value || '',
+    yFrom: yearFrom.value || '',
+    yTo: yearTo.value || ''
+  };
+  return q;
+}
+
+function buildSourceLinks(q){
+  const textQuery = [q.brand, q.series, q.model].filter(Boolean).join(' ');
+  return [
+    document.getElementById('src_iq').checked && {name:'IQ Cars',      url:`https://example.com/iqcars/search?q=${encodeURIComponent(textQuery)}`},
+    document.getElementById('src_open').checked && {name:'السوق المفتوح', url:`https://example.com/opensooq/search?q=${encodeURIComponent(textQuery)}`},
+    document.getElementById('src_ako').checked && {name:'اكو سيارة',    url:`https://example.com/akoseyara/search?q=${encodeURIComponent(textQuery)}`},
+    document.getElementById('src_baghdad').checked && {name:'بغداد سيل', url:`https://example.com/baghdadsale/search?q=${encodeURIComponent(textQuery)}`}
+  ].filter(Boolean);
+}
+
+function renderMockCards(q, links){
+  results.innerHTML = '';
+  links.forEach(src=>{
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = `
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:6px">
+        <strong>${src.name}</strong>
+        <a href="${src.url}" target="_blank" rel="noopener" class="small">فتح المصدر ↗</a>
+      </div>
+      <div class="small">نتائج لـ: <b>${[q.brand,q.series,q.model].filter(Boolean).join(' / ') || 'الكل'}</b> — نوع الهيكل: ${q.body||'الكل'} — سنة: ${q.yFrom||'…'} إلى ${q.yTo||'…'}</div>
+      <div style="margin-top:10px;display:grid;gap:10px;grid-template-columns:repeat(12,1fr)">
+        <div style="grid-column:span 6;border:1px solid #eef0f3;border-radius:10px;padding:10px">
+          <div><b>سيارة نموذجية</b> — صورة / عنوان / سعر</div>
+          <div class="small">هذه معاينة افتراضية. بعد الربط رح تظهر نتائج حقيقة.</div>
+        </div>
+        <div style="grid-column:span 6;border:1px solid #eef0f3;border-radius:10px;padding:10px">
+          <div><b>سيارة نموذجية</b> — صورة / عنوان / سعر</div>
+          <div class="small">فلترتها من المصدر: ${src.name}</div>
+        </div>
+      </div>
+    `;
+    results.appendChild(el);
+  });
+}
+
+document.getElementById('searchBtn').addEventListener('click', ()=>{
+  const q = buildQuery();
+  const links = buildSourceLinks(q);
+  renderMockCards(q, links);
+});
+
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  brandSelect.value = '';
+  seriesSelect.innerHTML=''; seriesSelect.disabled=true;
+  modelSelect.innerHTML=''; modelSelect.disabled=true;
+  bodySelect.value=''; yearFrom.value=''; yearTo.value='';
+  results.innerHTML='';
+});
+</script>
+</body>
+</html>
