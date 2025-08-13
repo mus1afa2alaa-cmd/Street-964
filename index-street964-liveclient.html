@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Street 964 — Live Client</title>
+<style>
+  :root{ --brand:#1b1a18; --accent:#961f1a; --bg:#f3f3f3; --card:#fff; --muted:#606060; --radius:16px; }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--brand);font-family:system-ui,-apple-system,Segoe UI,Roboto,"Noto Naskh Arabic","Geeza Pro",Tahoma,sans-serif}
+  .container{max-width:1200px;margin:0 auto;padding:20px}
+  .panel{background:var(--card);border-radius:var(--radius);padding:18px;border:1px solid #eee;box-shadow:0 8px 24px rgba(0,0,0,.05);margin-top:12px}
+  .grid{display:grid;gap:12px;grid-template-columns:repeat(12,1fr)}
+  .col-12{grid-column:span 12} .col-6{grid-column:span 6} .col-4{grid-column:span 4} .col-3{grid-column:span 3}
+  @media(max-width:960px){.col-6,.col-4,.col-3{grid-column:span 12}}
+  label{display:block;font-size:12px;margin-bottom:6px;color:var(--muted)}
+  select,input[type="text"]{width:100%;padding:12px 14px;border:1px solid #e5e7eb;border-radius:12px;background:#fff}
+  .btn{padding:12px 16px;border-radius:12px;border:1px solid #e5e7eb;background:#fff;cursor:pointer;font-weight:700}
+  .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  .results{margin-top:14px;display:grid;gap:14px;grid-template-columns:repeat(12,1fr)}
+  .card{grid-column:span 6;background:var(--card);border:1px solid #eef0f3;border-radius:14px;padding:14px}
+  @media(max-width:960px){.card{grid-column:span 12}}
+  .small{font-size:12px;color:var(--muted)}
+  .tag{font-size:12px;color:var(--muted)}
+  .nav{display:flex;justify-content:space-between;align-items:center;background:var(--card);padding:12px 16px;border-radius:16px;border:1px solid #eee}
+  .logo{background:var(--accent);color:#fff;font-weight:900;display:grid;place-items:center;width:44px;height:44px;border-radius:12px}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .hint{font-size:12px;color:#606060;margin-top:6px}
+  .err{color:#b00020;font-size:12px}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="nav">
+    <div class="row"><div class="logo">964</div><div><b>Street 964</b><div class="tag">Client ↔ Backend /api/search</div></div></div>
+    <div class="row">
+      <label>Backend URL</label>
+      <input id="backend" type="text" placeholder="https://YOUR-BACKEND.example" style="min-width:280px" />
+      <button class="btn" id="saveUrl">Save</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="grid">
+      <div class="col-3"><label>البراند</label><select id="brand"></select></div>
+      <div class="col-3"><label>الموديل</label><select id="model" disabled></select></div>
+      <div class="col-3"><label>الطراز (Trim)</label><select id="trim" disabled></select></div>
+      <div class="col-3"><label>المدينة</label>
+        <select id="city"><option value="">الكل</option><option>Baghdad</option><option>Basra</option><option>Erbil</option><option>Najaf</option><option>Mosul</option></select>
+      </div>
+      <div class="col-3"><label>سنة (من)</label><select id="yearFrom"></select></div>
+      <div class="col-3"><label>سنة (إلى)</label><select id="yearTo"></select></div>
+      <div class="col-3"><label>الهيكل</label>
+        <select id="body"><option value="">الكل</option><option>SUV</option><option>Sedan</option><option>Hatchback</option><option>Pickup</option><option>Coupe</option><option>Van</option></select>
+      </div>
+      <div class="col-3"><label>الجير</label><select id="gear"><option value="">الكل</option><option>Automatic</option><option>Manual</option></select></div>
+      <div class="col-12 row">
+        <label><input type="checkbox" id="src_iq" checked /> IQ Cars</label>
+        <label><input type="checkbox" id="src_open" checked /> السوق المفتوح</label>
+        <label><input type="checkbox" id="src_ako" checked /> اكو سيارة</label>
+        <label><input type="checkbox" id="src_baghdad" checked /> بغداد سيل</label>
+      </div>
+      <div class="col-12 row">
+        <button class="btn primary" id="search">بحث موحّد</button>
+        <button class="btn" id="reset">تفريغ</button>
+        <div id="status" class="hint"></div>
+      </div>
+    </div>
+    <div id="error" class="err"></div>
+    <div id="results" class="results"></div>
+  </div>
+</div>
+
+<script>
+const catalog = {
+  "Toyota": { models: { "Land Cruiser":["GXR","VXR","GR Sport"], "Camry":["LE","SE","XLE"], "Corolla":["L","SE","XSE"] } },
+  "Hyundai": { models: { "Tucson":["Smart","Comfort","Limited","N Line"], "Accent":["GL","Smart","Full"], "Sonata":["Smart","Premium","Hybrid"] } },
+  "Kia": { models: { "Sportage":["LX","EX","GT-Line"], "Sorento":["LX","EX","SX"], "Cerato":["LX","EX"] } },
+  "Mercedes-Benz": { models: { "C-Class":["C200","C300","AMG C43"], "E-Class":["E200","E300","AMG E53"], "G-Class":["G500","AMG G63"] } },
+  "BMW": { models: { "3 Series":["318i","320i","330i","M340i"], "5 Series":["520i","530i","M550i"], "X5":["xDrive40i","M60i"] } }
+};
+
+// Init selects
+const brand = document.getElementById('brand');
+const model = document.getElementById('model');
+const trim  = document.getElementById('trim');
+const yearFrom = document.getElementById('yearFrom');
+const yearTo   = document.getElementById('yearTo');
+const backend  = document.getElementById('backend');
+const statusEl = document.getElementById('status');
+const errorEl  = document.getElementById('error');
+const results  = document.getElementById('results');
+
+(function init(){
+  brand.innerHTML = '<option value="">اختَر البراند</option>';
+  Object.keys(catalog).forEach(b=>{ const o=document.createElement('option'); o.value=b; o.textContent=b; brand.appendChild(o); });
+
+  const end = new Date().getFullYear()+1, start = 1995;
+  yearFrom.innerHTML = '<option value="">الكل</option>';
+  yearTo.innerHTML   = '<option value="">الكل</option>';
+  for(let y=end; y>=start; y--){
+    const o1=document.createElement('option'); o1.value=o1.textContent=y; yearFrom.appendChild(o1);
+    const o2=document.createElement('option'); o2.value=o2.textContent=y; yearTo.appendChild(o2);
+  }
+
+  // Load saved backend URL
+  const saved = localStorage.getItem('street964_backend');
+  if(saved) backend.value = saved;
+})();
+
+brand.addEventListener('change', ()=>{
+  const b = brand.value;
+  model.innerHTML=''; trim.innerHTML=''; trim.disabled=true;
+  if(!b){ model.disabled=true; return; }
+  const models = Object.keys(catalog[b].models);
+  model.innerHTML = '<option value="">اختَر الموديل</option>';
+  models.forEach(m=>{ const o=document.createElement('option'); o.value=m; o.textContent=m; model.appendChild(o); });
+  model.disabled=false;
+});
+
+model.addEventListener('change', ()=>{
+  const b = brand.value, m = model.value;
+  trim.innerHTML='';
+  if(!m){ trim.disabled=true; return; }
+  const trims = catalog[b].models[m];
+  trim.innerHTML = '<option value="">اختَر الطراز (Trim)</option>';
+  trims.forEach(t=>{ const o=document.createElement('option'); o.value=t; o.textContent=t; trim.appendChild(o); });
+  trim.disabled=false;
+});
+
+document.getElementById('saveUrl').onclick = () => {
+  localStorage.setItem('street964_backend', backend.value.trim());
+  statusEl.textContent = 'تم حفظ رابط الباكند.';
+};
+
+document.getElementById('reset').onclick = () => location.reload();
+
+document.getElementById('search').onclick = async () => {
+  errorEl.textContent=''; results.innerHTML=''; statusEl.textContent='جاري الطلب من الباكند...';
+  const base = (backend.value || '').trim();
+  if(!base){ errorEl.textContent='خلي URL للباكند أولاً (مثال: https://street964-backend.onrender.com)'; statusEl.textContent=''; return; }
+
+  const params = new URLSearchParams({
+    brand: brand.value || '',
+    model: model.value || '',
+    trim:  trim.value || '',
+    yearFrom: yearFrom.value || '',
+    yearTo: yearTo.value || '',
+    body: document.getElementById('body').value || '',
+    gear: document.getElementById('gear').value || '',
+    city: document.getElementById('city').value || '',
+    sources: [
+      document.getElementById('src_iq').checked && 'iqcars',
+      document.getElementById('src_open').checked && 'opensooq',
+      document.getElementById('src_ako').checked && 'akosayara',
+      document.getElementById('src_baghdad').checked && 'baghdadsale'
+    ].filter(Boolean).join(','),
+    mode: 'links'
+  });
+
+  try{
+    const res = await fetch(`${base.replace(/\/+$/,'')}/api/search?`+params.toString());
+    const data = await res.json();
+    statusEl.textContent = 'تم — عرض روابط المصادر.';
+    if(data.sources?.length){
+      data.sources.forEach(s => {
+        const el = document.createElement('div');
+        el.className = 'card';
+        el.innerHTML = `
+          <div style="display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:6px">
+            <strong>${s.name}</strong>
+            <a href="${s.url}" target="_blank" rel="noopener" class="small">فتح المصدر ↗</a>
+          </div>
+          <div class="small">رابط بحث المصدر مبني حسب اختياراتك.</div>`;
+        results.appendChild(el);
+      });
+    }else{
+      results.innerHTML = '<div class="small">ماكو مصادر محددة أو ما رجعت روابط.</div>';
+    }
+  }catch(e){
+    errorEl.textContent = 'فشل الاتصال بالباكند. تأكد من صحة الرابط وتشغيل الخدمة.';
+    statusEl.textContent='';
+  }
+};
+</script>
+</body>
+</html>
